@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSE Student Coffee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --cream: #f5edd9;
+        --espresso: #2c1a0e;
+        --caramel: #c8862a;
+        --latte: #d4a96a;
+        --dark-roast: #1a0f07;
+        --mist: #f9f4ec;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--mist);
+        color: var(--espresso);
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--cream);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--caramel);
+        border-radius: 3px;
+      }
+
+      /* NAVBAR */
+      #navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        transition: all 0.4s ease;
+        background: transparent;
+      }
+      #navbar.scrolled {
+        background: rgba(44, 26, 14, 0.97);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+      }
+      .nav-link {
+        position: relative;
+        padding: 4px 0;
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        letter-spacing: 0.05em;
+        transition: color 0.3s;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--caramel);
+        transition: width 0.3s ease;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+      .nav-link:hover {
+        color: var(--latte);
+      }
+
+      /* SLIDESHOW */
+      .slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+        background-size: cover;
+        background-position: center;
+      }
+      .slide.active {
+        opacity: 1;
+      }
+      .slide-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(44, 26, 14, 0.75) 0%,
+          rgba(26, 15, 7, 0.4) 60%,
+          transparent 100%
+        );
+      }
+      .slide-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(200, 134, 42, 0.3);
+        border: 2px solid var(--caramel);
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        backdrop-filter: blur(4px);
+      }
+      .slide-btn:hover {
+        background: var(--caramel);
+        transform: scale(1.1);
+      }
+      .slide-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.4);
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .slide-dot.active {
+        background: var(--caramel);
+        width: 24px;
+        border-radius: 4px;
+      }
+
+      /* PRODUCT CARDS */
+      .product-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(44, 26, 14, 0.08);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        position: relative;
+      }
+      .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 50px rgba(44, 26, 14, 0.18);
+      }
+      .product-card .badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: var(--caramel);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        padding: 4px 10px;
+        border-radius: 20px;
+        text-transform: uppercase;
+      }
+      .product-img-wrap {
+        height: 200px;
+        overflow: hidden;
+        background: var(--cream);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .product-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .product-card:hover .product-img-wrap img {
+        transform: scale(1.08);
+      }
+
+      .btn-primary {
+        background: var(--caramel);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .btn-primary:hover {
+        background: #a06d1e;
+        transform: translateY(-1px);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: var(--caramel);
+        border: 2px solid var(--caramel);
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .btn-outline:hover {
+        background: var(--caramel);
+        color: white;
+      }
+
+      /* MODAL */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(26, 15, 7, 0.8);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal-box {
+        background: white;
+        border-radius: 24px;
+        max-width: 520px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: scale(0.85) translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* ORDER FORM */
+      .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e8ddd0;
+        border-radius: 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+        outline: none;
+        background: var(--mist);
+      }
+      .form-input:focus {
+        border-color: var(--caramel);
+        box-shadow: 0 0 0 4px rgba(200, 134, 42, 0.12);
+      }
+
+      /* TOAST */
+      .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+        background: var(--espresso);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        max-width: 360px;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .toast.success .toast-icon {
+        color: #4ade80;
+      }
+      .toast.error .toast-icon {
+        color: #f87171;
+      }
+
+      /* CART BADGE */
+      .cart-badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: var(--caramel);
+        color: white;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        font-size: 0.65rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* FEATURES */
+      .feature-card {
+        background: white;
+        border-radius: 20px;
+        padding: 32px 24px;
+        text-align: center;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+      }
+      .feature-card:hover {
+        border-color: var(--caramel);
+        transform: translateY(-4px);
+      }
+
+      /* TESTIMONIALS */
+      .testimonial-card {
+        background: white;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 4px 20px rgba(44, 26, 14, 0.06);
+        transition: all 0.3s;
+      }
+      .testimonial-card:hover {
+        transform: translateY(-4px);
+      }
+
+      /* FOOTER */
+      footer {
+        background: var(--dark-roast);
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* MENU TABS */
+      .tab-btn {
+        padding: 10px 24px;
+        border-radius: 30px;
+        border: 2px solid #e8ddd0;
+        background: transparent;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: var(--espresso);
+      }
+      .tab-btn.active {
+        background: var(--caramel);
+        border-color: var(--caramel);
+        color: white;
+      }
+      .tab-btn:hover:not(.active) {
+        border-color: var(--caramel);
+        color: var(--caramel);
+      }
+
+      /* Fade in animation */
+      .fade-in {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: all 0.6s ease;
+      }
+      .fade-in.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Star rating */
+      .stars {
+        color: var(--caramel);
+      }
+
+      /* Loading spinner */
+      .spinner {
+        width: 22px;
+        height: 22px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Success animation */
+      @keyframes checkBounce {
+        0% {
+          transform: scale(0);
+        }
+        60% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .check-anim {
+        animation: checkBounce 0.6s ease forwards;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════════════════════ NAVBAR ═══════════════════════════ -->
+    <nav id="navbar" class="py-4 px-6">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-full flex items-center justify-center"
+            style="background: var(--caramel)"
+          >
+            <i class="fas fa-mug-hot text-white text-lg"></i>
+          </div>
+          <span
+            class="text-white font-bold text-xl"
+            style="font-family: &quot;Playfair Display&quot;, serif"
+            >CSE Student Coffee</span
+          >
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#home" class="nav-link">Home</a>
+          <a href="#menu" class="nav-link">Menu</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="#testimonials" class="nav-link">Reviews</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </div>
+
+        <!-- Right: Cart + Order -->
+        <div class="flex items-center gap-4">
+          <button
+            onclick="toggleCartModal()"
+            class="relative text-white hover:text-yellow-300 transition-colors"
+          >
+            <i class="fas fa-shopping-bag text-xl"></i>
+            <span class="cart-badge" id="cartCount">0</span>
+          </button>
+          <button
+            onclick="scrollTo('#menu')"
+            class="btn-primary hidden md:block px-5 py-2 text-sm"
+          >
+            Order Now
+          </button>
+          <!-- Mobile menu toggle -->
+          <button onclick="toggleMobileMenu()" class="text-white md:hidden">
+            <i class="fas fa-bars text-xl" id="menuIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div
+        id="mobileMenu"
+        class="hidden md:hidden mt-4 bg-black bg-opacity-50 rounded-2xl p-4 backdrop-blur-sm"
+      >
+        <div class="flex flex-col gap-3">
+          <a href="#home" class="nav-link block" onclick="toggleMobileMenu()"
+            >Home</a
+          >
+          <a href="#menu" class="nav-link block" onclick="toggleMobileMenu()"
+            >Menu</a
+          >
+          <a href="#about" class="nav-link block" onclick="toggleMobileMenu()"
+            >About</a
+          >
+          <a
+            href="#testimonials"
+            class="nav-link block"
+            onclick="toggleMobileMenu()"
+            >Reviews</a
+          >
+          <a href="#contact" class="nav-link block" onclick="toggleMobileMenu()"
+            >Contact</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══════════════════════════ HERO SLIDESHOW ═══════════════════════════ -->
+    <section id="home" class="relative h-screen overflow-hidden">
+      <!-- Slides -->
+      <div
+        class="slide active"
+        style="
+          background-image: url(&quot;https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&quot;);
+        "
+      >
+        <div class="slide-overlay"></div>
+        <div class="absolute inset-0 flex items-center px-8 max-w-7xl mx-auto">
+          <div class="text-white max-w-xl">
+            <p
+              class="text-sm tracking-widest uppercase mb-3"
+              style="color: var(--latte)"
+            >
+              Welcome to BrewCraft
+            </p>
+            <h1 class="text-5xl md:text-7xl font-black mb-4 leading-tight">
+              Crafted with <em>Soul</em>
+            </h1>
+            <p class="text-lg opacity-80 mb-8">
+              Every cup tells a story — from mountain farms to your hands,
+              brewed to perfection.
+            </p>
+            <div class="flex gap-4">
+              <button
+                onclick="scrollTo('#menu')"
+                class="btn-primary px-8 py-3 text-base"
+              >
+                Explore Menu
+              </button>
+              <button
+                onclick="scrollTo('#about')"
+                class="btn-outline px-8 py-3 text-base"
+                style="border-color: white; color: white"
+              >
+                Our Story
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="slide"
+        style="
+          background-image: url(&quot;https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1600&q=80&quot;);
+        "
+      >
+        <div class="slide-overlay"></div>
+        <div class="absolute inset-0 flex items-center px-8 max-w-7xl mx-auto">
+          <div class="text-white max-w-xl">
+            <p
+              class="text-sm tracking-widest uppercase mb-3"
+              style="color: var(--latte)"
+            >
+              Premium Selection
+            </p>
+            <h1 class="text-5xl md:text-7xl font-black mb-4 leading-tight">
+              The Perfect <em>Latte</em>
+            </h1>
+            <p class="text-lg opacity-80 mb-8">
+              Silky smooth milk art on rich espresso — a morning ritual you
+              deserve.
+            </p>
+            <div class="flex gap-4">
+              <button
+                onclick="scrollTo('#menu')"
+                class="btn-primary px-8 py-3 text-base"
+              >
+                Order Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="slide"
+        style="
+          background-image: url(&quot;https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1600&q=80&quot;);
+        "
+      >
+        <div class="slide-overlay"></div>
+        <div class="absolute inset-0 flex items-center px-8 max-w-7xl mx-auto">
+          <div class="text-white max-w-xl">
+            <p
+              class="text-sm tracking-widest uppercase mb-3"
+              style="color: var(--latte)"
+            >
+              Cold Brews & More
+            </p>
+            <h1 class="text-5xl md:text-7xl font-black mb-4 leading-tight">
+              Cool Down <em>Deliciously</em>
+            </h1>
+            <p class="text-lg opacity-80 mb-8">
+              Our cold brew collection — slow-steeped for 18 hours for ultimate
+              smoothness.
+            </p>
+            <div class="flex gap-4">
+              <button
+                onclick="scrollTo('#menu')"
+                class="btn-primary px-8 py-3 text-base"
+              >
+                Try Cold Brew
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="slide"
+        style="
+          background-image: url(&quot;https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=1600&q=80&quot;);
+        "
+      >
+        <div class="slide-overlay"></div>
+        <div class="absolute inset-0 flex items-center px-8 max-w-7xl mx-auto">
+          <div class="text-white max-w-xl">
+            <p
+              class="text-sm tracking-widest uppercase mb-3"
+              style="color: var(--latte)"
+            >
+              Bean to Cup
+            </p>
+            <h1 class="text-5xl md:text-7xl font-black mb-4 leading-tight">
+              Sourced from <em>Origin</em>
+            </h1>
+            <p class="text-lg opacity-80 mb-8">
+              Direct-trade beans from Ethiopia, Colombia & Guatemala —
+              transparency in every sip.
+            </p>
+            <div class="flex gap-4">
+              <button
+                onclick="scrollTo('#about')"
+                class="btn-primary px-8 py-3 text-base"
+              >
+                Learn More
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <button
+        class="slide-btn absolute left-6 top-1/2 -translate-y-1/2"
+        onclick="changeSlide(-1)"
+      >
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button
+        class="slide-btn absolute right-6 top-1/2 -translate-y-1/2"
+        onclick="changeSlide(1)"
+      >
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+      <!-- Dots -->
+      <div
+        class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2"
+        id="slideDots"
+      ></div>
+
+      <!-- Scroll indicator -->
+      <div
+        class="absolute bottom-8 right-8 text-white text-xs tracking-widest opacity-60 flex flex-col items-center gap-2"
+      >
+        <span style="writing-mode: vertical-rl">SCROLL DOWN</span>
+        <div class="w-px h-12 bg-white opacity-40"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ FEATURES STRIP ═══════════════════════════ -->
+    <section style="background: var(--caramel)" class="py-4">
+      <div
+        class="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-8 text-white text-sm font-semibold"
+      >
+        <span><i class="fas fa-leaf mr-2"></i>100% Organic Beans</span>
+        <span><i class="fas fa-truck mr-2"></i>Fast Delivery</span>
+        <span><i class="fas fa-star mr-2"></i>Award Winning Roasts</span>
+        <span><i class="fas fa-recycle mr-2"></i>Eco Packaging</span>
+        <span><i class="fas fa-phone mr-2"></i>24/7 Support</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ WHY US ═══════════════════════════ -->
+    <section id="about" class="py-24 px-6 max-w-7xl mx-auto">
+      <div class="text-center mb-16 fade-in">
+        <p
+          class="text-sm tracking-widest uppercase font-semibold mb-2"
+          style="color: var(--caramel)"
+        >
+          Why BrewCraft
+        </p>
+        <h2
+          class="text-4xl md:text-5xl font-black"
+          style="color: var(--espresso)"
+        >
+          Brewed Different.
+        </h2>
+        <p class="mt-4 text-gray-500 max-w-xl mx-auto">
+          We obsess over every detail — from bean selection to the last drop in
+          your cup.
+        </p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="feature-card fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i
+              class="fas fa-seedling text-2xl"
+              style="color: var(--caramel)"
+            ></i>
+          </div>
+          <h3 class="text-lg font-bold mb-2" style="color: var(--espresso)">
+            Single-Origin
+          </h3>
+          <p class="text-gray-500 text-sm">
+            Direct relationships with farmers in 8 countries ensure quality and
+            fair wages.
+          </p>
+        </div>
+        <div class="feature-card fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i class="fas fa-fire text-2xl" style="color: var(--caramel)"></i>
+          </div>
+          <h3 class="text-lg font-bold mb-2" style="color: var(--espresso)">
+            Artisan Roasting
+          </h3>
+          <p class="text-gray-500 text-sm">
+            Small-batch roasted in-house weekly to guarantee peak freshness in
+            your cup.
+          </p>
+        </div>
+        <div class="feature-card fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i class="fas fa-award text-2xl" style="color: var(--caramel)"></i>
+          </div>
+          <h3 class="text-lg font-bold mb-2" style="color: var(--espresso)">
+            Award Winning
+          </h3>
+          <p class="text-gray-500 text-sm">
+            Three-time Southeast Asia Coffee Excellence Award winner since 2021.
+          </p>
+        </div>
+        <div class="feature-card fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i class="fas fa-heart text-2xl" style="color: var(--caramel)"></i>
+          </div>
+          <h3 class="text-lg font-bold mb-2" style="color: var(--espresso)">
+            Community First
+          </h3>
+          <p class="text-gray-500 text-sm">
+            1% of every sale supports coffee farming communities and
+            reforestation projects.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ MENU SECTION ═══════════════════════════ -->
+    <section id="menu" style="background: var(--cream)" class="py-24 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 fade-in">
+          <p
+            class="text-sm tracking-widest uppercase font-semibold mb-2"
+            style="color: var(--caramel)"
+          >
+            Our Menu
+          </p>
+          <h2
+            class="text-4xl md:text-5xl font-black"
+            style="color: var(--espresso)"
+          >
+            Find Your Perfect Cup
+          </h2>
+          <p class="mt-4 text-gray-500 max-w-lg mx-auto">
+            From bold espressos to dreamy cold brews — something for every
+            taste.
+          </p>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap justify-center gap-3 mb-12">
+          <button class="tab-btn active" onclick="filterMenu('all', this)">
+            All
+          </button>
+          <button class="tab-btn" onclick="filterMenu('hot', this)">
+            Hot Drinks
+          </button>
+          <button class="tab-btn" onclick="filterMenu('cold', this)">
+            Cold Drinks
+          </button>
+          <button class="tab-btn" onclick="filterMenu('specialty', this)">
+            Specialty
+          </button>
+          <button class="tab-btn" onclick="filterMenu('food', this)">
+            Food & Pastry
+          </button>
+        </div>
+
+        <!-- Product Grid -->
+        <div
+          class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          id="productGrid"
+        ></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ ABOUT STORY ═══════════════════════════ -->
+    <section class="py-24 px-6 max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="fade-in">
+          <p
+            class="text-sm tracking-widest uppercase font-semibold mb-3"
+            style="color: var(--caramel)"
+          >
+            Our Story
+          </p>
+          <h2
+            class="text-4xl md:text-5xl font-black mb-6"
+            style="color: var(--espresso)"
+          >
+            Born from a Love of <em>Coffee</em>
+          </h2>
+          <p class="text-gray-600 mb-4 leading-relaxed">
+            BrewCraft started in a small kitchen in Phnom Penh in 2018 — just
+            us, a hand grinder, and a dream to share extraordinary coffee with
+            our neighbors.
+          </p>
+          <p class="text-gray-600 mb-8 leading-relaxed">
+            Today we partner with farms across Asia, Africa and Latin America,
+            bringing rare and beautiful beans to your cup with integrity and
+            care.
+          </p>
+          <div class="flex gap-10 mb-8">
+            <div>
+              <p class="text-3xl font-black" style="color: var(--caramel)">
+                50+
+              </p>
+              <p class="text-sm text-gray-500">Bean Origins</p>
+            </div>
+            <div>
+              <p class="text-3xl font-black" style="color: var(--caramel)">
+                12K+
+              </p>
+              <p class="text-sm text-gray-500">Happy Customers</p>
+            </div>
+            <div>
+              <p class="text-3xl font-black" style="color: var(--caramel)">8</p>
+              <p class="text-sm text-gray-500">Awards Won</p>
+            </div>
+          </div>
+          <button onclick="scrollTo('#contact')" class="btn-primary px-8 py-3">
+            Get in Touch
+          </button>
+        </div>
+        <div class="relative fade-in">
+          <img
+            src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=600&q=80"
+            alt="Coffee roasting"
+            class="rounded-3xl w-full object-cover h-80 md:h-96 shadow-2xl"
+          />
+          <div
+            class="absolute -bottom-6 -left-6 bg-white rounded-2xl p-5 shadow-xl"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-12 h-12 rounded-full flex items-center justify-center"
+                style="background: var(--caramel)"
+              >
+                <i class="fas fa-mug-hot text-white"></i>
+              </div>
+              <div>
+                <p class="font-bold text-sm" style="color: var(--espresso)">
+                  Daily Fresh Roast
+                </p>
+                <p class="text-xs text-gray-400">Roasted every morning</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ TESTIMONIALS ═══════════════════════════ -->
+    <section
+      id="testimonials"
+      style="background: var(--espresso)"
+      class="py-24 px-6"
+    >
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 fade-in">
+          <p
+            class="text-sm tracking-widest uppercase font-semibold mb-2"
+            style="color: var(--latte)"
+          >
+            Reviews
+          </p>
+          <h2 class="text-4xl md:text-5xl font-black text-white">
+            What Our Regulars Say
+          </h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="testimonial-card fade-in">
+            <div class="stars mb-3">★★★★★</div>
+            <p class="text-gray-600 italic mb-4">
+              "Absolutely incredible cold brew. I order every week without fail
+              — the quality is just unmatched in Phnom Penh."
+            </p>
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                style="background: var(--caramel)"
+              >
+                S
+              </div>
+              <div>
+                <p class="font-bold text-sm" style="color: var(--espresso)">
+                  Sophea K.
+                </p>
+                <p class="text-xs text-gray-400">Regular since 2022</p>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card fade-in">
+            <div class="stars mb-3">★★★★★</div>
+            <p class="text-gray-600 italic mb-4">
+              "The latte art is gorgeous and the flavour profile is complex —
+              earthy, bright and perfectly balanced. A true artisan product."
+            </p>
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                style="background: var(--caramel)"
+              >
+                D
+              </div>
+              <div>
+                <p class="font-bold text-sm" style="color: var(--espresso)">
+                  David Chen
+                </p>
+                <p class="text-xs text-gray-400">Coffee Enthusiast</p>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card fade-in">
+            <div class="stars mb-3">★★★★★</div>
+            <p class="text-gray-600 italic mb-4">
+              "Fast delivery, perfect packaging — the beans arrived fresh and
+              the Ethiopian blend is extraordinary. Highly recommend."
+            </p>
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                style="background: var(--caramel)"
+              >
+                R
+              </div>
+              <div>
+                <p class="font-bold text-sm" style="color: var(--espresso)">
+                  Ratha M.
+                </p>
+                <p class="text-xs text-gray-400">Food Blogger</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ NEWSLETTER ═══════════════════════════ -->
+    <section style="background: var(--caramel)" class="py-16 px-6">
+      <div class="max-w-2xl mx-auto text-center fade-in">
+        <h2 class="text-3xl font-black text-white mb-3">
+          Get 10% Off Your First Order
+        </h2>
+        <p class="text-white opacity-80 mb-8">
+          Subscribe for exclusive deals, new arrivals and brewing tips.
+        </p>
+        <div class="flex gap-3 max-w-md mx-auto">
+          <input
+            type="email"
+            placeholder="your@email.com"
+            class="form-input flex-1"
+            style="
+              border-color: rgba(255, 255, 255, 0.3);
+              background: rgba(255, 255, 255, 0.15);
+              color: white;
+            "
+          />
+          <button
+            class="px-6 py-3 rounded-xl bg-white font-bold"
+            style="color: var(--caramel)"
+          >
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ CONTACT ═══════════════════════════ -->
+    <section id="contact" class="py-24 px-6 max-w-7xl mx-auto">
+      <div class="text-center mb-16 fade-in">
+        <p
+          class="text-sm tracking-widest uppercase font-semibold mb-2"
+          style="color: var(--caramel)"
+        >
+          Visit Us
+        </p>
+        <h2
+          class="text-4xl md:text-5xl font-black"
+          style="color: var(--espresso)"
+        >
+          Find Us in Phnom Penh
+        </h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8 text-center">
+        <div class="fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i
+              class="fas fa-map-marker-alt text-2xl"
+              style="color: var(--caramel)"
+            ></i>
+          </div>
+          <h3 class="font-bold text-lg mb-2" style="color: var(--espresso)">
+            Location
+          </h3>
+          <p class="text-gray-500">Street 51, BKK1<br />Phnom Penh, Cambodia</p>
+        </div>
+        <div class="fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i class="fas fa-clock text-2xl" style="color: var(--caramel)"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-2" style="color: var(--espresso)">
+            Hours
+          </h3>
+          <p class="text-gray-500">
+            Mon–Fri: 7am – 9pm<br />Sat–Sun: 8am – 10pm
+          </p>
+        </div>
+        <div class="fade-in">
+          <div
+            class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            style="background: rgba(200, 134, 42, 0.12)"
+          >
+            <i class="fas fa-phone text-2xl" style="color: var(--caramel)"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-2" style="color: var(--espresso)">
+            Contact
+          </h3>
+          <p class="text-gray-500">+855 12 345 678<br />hello@brewcraft.kh</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+    <footer class="py-16 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-4 gap-10 mb-12">
+          <!-- Brand -->
+          <div class="md:col-span-1">
+            <div class="flex items-center gap-3 mb-4">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center"
+                style="background: var(--caramel)"
+              >
+                <i class="fas fa-mug-hot text-white"></i>
+              </div>
+              <span
+                class="text-white font-bold text-xl"
+                style="font-family: &quot;Playfair Display&quot;, serif"
+                >BrewCraft</span
+              >
+            </div>
+            <p
+              class="text-sm leading-relaxed mb-6"
+              style="color: rgba(255, 255, 255, 0.5)"
+            >
+              Artisan coffee crafted with love, sourced with integrity,
+              delivered to your door.
+            </p>
+            <div class="flex gap-3">
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-yellow-600"
+                style="background: rgba(255, 255, 255, 0.1)"
+                ><i class="fab fa-facebook-f text-white text-sm"></i
+              ></a>
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-yellow-600"
+                style="background: rgba(255, 255, 255, 0.1)"
+                ><i class="fab fa-instagram text-white text-sm"></i
+              ></a>
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-yellow-600"
+                style="background: rgba(255, 255, 255, 0.1)"
+                ><i class="fab fa-tiktok text-white text-sm"></i
+              ></a>
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-yellow-600"
+                style="background: rgba(255, 255, 255, 0.1)"
+                ><i class="fab fa-telegram text-white text-sm"></i
+              ></a>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div>
+            <h4
+              class="text-white font-bold mb-4 text-sm tracking-wider uppercase"
+            >
+              Quick Links
+            </h4>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#home"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Home</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#menu"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Our Menu</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#about"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >About Us</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#testimonials"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Reviews</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#contact"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Contact</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Menu -->
+          <div>
+            <h4
+              class="text-white font-bold mb-4 text-sm tracking-wider uppercase"
+            >
+              Our Products
+            </h4>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#menu"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Hot Coffee</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#menu"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Cold Brew</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#menu"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Specialty Drinks</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#menu"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Pastries</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#menu"
+                  class="text-sm hover:text-yellow-400 transition-colors"
+                  style="color: rgba(255, 255, 255, 0.5)"
+                  >Coffee Beans</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Payment & Trust -->
+          <div>
+            <h4
+              class="text-white font-bold mb-4 text-sm tracking-wider uppercase"
+            >
+              We Accept
+            </h4>
+            <div class="flex flex-wrap gap-2 mb-6">
+              <span
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-white"
+                style="background: rgba(255, 255, 255, 0.1)"
+                ><i class="fab fa-cc-visa mr-1"></i>Visa</span
+              >
+              <span
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-white"
+                style="background: rgba(255, 255, 255, 0.1)"
+                ><i class="fab fa-cc-mastercard mr-1"></i>Mastercard</span
+              >
+              <span
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-white"
+                style="background: rgba(255, 255, 255, 0.1)"
+                >ABA Pay</span
+              >
+              <span
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-white"
+                style="background: rgba(255, 255, 255, 0.1)"
+                >Wing</span
+              >
+              <span
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-white"
+                style="background: rgba(255, 255, 255, 0.1)"
+                >Cash</span
+              >
+            </div>
+            <div
+              class="flex items-center gap-2 text-xs"
+              style="color: rgba(255, 255, 255, 0.4)"
+            >
+              <i class="fas fa-shield-alt" style="color: var(--caramel)"></i>
+              <span>Secure & safe ordering</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4"
+          style="border-color: rgba(255, 255, 255, 0.1)"
+        >
+          <p class="text-xs" style="color: rgba(255, 255, 255, 0.3)">
+            © 2024 BrewCraft Coffee. All rights reserved.
+          </p>
+          <div class="flex gap-6">
+            <a
+              href="#"
+              class="text-xs hover:text-white transition-colors"
+              style="color: rgba(255, 255, 255, 0.3)"
+              >Privacy Policy</a
+            >
+            <a
+              href="#"
+              class="text-xs hover:text-white transition-colors"
+              style="color: rgba(255, 255, 255, 0.3)"
+              >Terms of Service</a
+            >
+            <a
+              href="#"
+              class="text-xs hover:text-white transition-colors"
+              style="color: rgba(255, 255, 255, 0.3)"
+              >Return Policy</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══════════════════════════ PRODUCT DETAIL MODAL ═══════════════════════════ -->
+    <div class="modal-backdrop" id="detailModal">
+      <div class="modal-box relative">
+        <button
+          onclick="closeModal('detailModal')"
+          class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all z-10"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+        <img
+          id="modalImg"
+          src=""
+          alt=""
+          class="w-full h-56 object-cover rounded-t-3xl"
+        />
+        <div class="p-6">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h2
+                class="text-2xl font-black"
+                id="modalName"
+                style="color: var(--espresso)"
+              ></h2>
+              <p class="text-sm text-gray-400" id="modalCategory"></p>
+            </div>
+            <p
+              class="text-2xl font-black"
+              style="color: var(--caramel)"
+              id="modalPrice"
+            ></p>
+          </div>
+          <p class="text-gray-600 text-sm mb-4" id="modalDesc"></p>
+          <div class="flex gap-3 mb-4" id="modalTags"></div>
+          <div
+            class="bg-gray-50 rounded-xl p-4 mb-5 text-sm"
+            id="modalNutrition"
+          ></div>
+          <div class="flex gap-3">
+            <button
+              onclick="addToCartFromModal()"
+              class="btn-primary flex-1 py-3 text-base"
+            >
+              <i class="fas fa-shopping-bag mr-2"></i>Add to Cart
+            </button>
+            <button
+              onclick="
+                closeModal('detailModal');
+                openOrderModal(currentProduct);
+              "
+              class="btn-outline flex-1 py-3 text-base"
+            >
+              <i class="fas fa-bolt mr-2"></i>Order Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ ORDER FORM MODAL ═══════════════════════════ -->
+    <div class="modal-backdrop" id="orderModal">
+      <div class="modal-box relative" style="max-width: 480px">
+        <button
+          onclick="closeModal('orderModal')"
+          class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 transition-all z-10"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="p-6">
+          <!-- Step 1: Form -->
+          <div id="orderStep1">
+            <h2 class="text-2xl font-black mb-1" style="color: var(--espresso)">
+              Complete Your Order
+            </h2>
+            <p class="text-sm text-gray-400 mb-6">
+              Fill in your delivery details below
+            </p>
+
+            <!-- Order summary -->
+            <div class="bg-gray-50 rounded-xl p-4 mb-5 flex items-center gap-3">
+              <img
+                id="orderImg"
+                src=""
+                alt=""
+                class="w-14 h-14 rounded-xl object-cover"
+              />
+              <div class="flex-1">
+                <p
+                  class="font-bold text-sm"
+                  id="orderItemName"
+                  style="color: var(--espresso)"
+                ></p>
+                <p class="text-xs text-gray-400" id="orderItemPrice"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  onclick="adjustQty(-1)"
+                  class="w-7 h-7 rounded-full border-2 flex items-center justify-center font-bold"
+                  style="border-color: var(--caramel); color: var(--caramel)"
+                >
+                  -
+                </button>
+                <span class="w-6 text-center font-bold text-sm" id="qtyDisplay"
+                  >1</span
+                >
+                <button
+                  onclick="adjustQty(1)"
+                  class="w-7 h-7 rounded-full border-2 flex items-center justify-center font-bold"
+                  style="border-color: var(--caramel); color: var(--caramel)"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label
+                  class="block text-sm font-semibold mb-1"
+                  style="color: var(--espresso)"
+                  >Full Name *</label
+                >
+                <input
+                  type="text"
+                  id="customerName"
+                  class="form-input"
+                  placeholder="e.g. Sophea Chan"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-semibold mb-1"
+                  style="color: var(--espresso)"
+                  >Phone Number *</label
+                >
+                <div class="relative">
+                  <span
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"
+                    >🇰🇭 +855</span
+                  >
+                  <input
+                    type="tel"
+                    id="customerPhone"
+                    class="form-input"
+                    style="padding-left: 80px"
+                    placeholder="12 345 678"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-semibold mb-1"
+                  style="color: var(--espresso)"
+                  >Delivery Address *</label
+                >
+                <textarea
+                  id="customerAddress"
+                  class="form-input"
+                  rows="3"
+                  placeholder="Street, district, city..."
+                ></textarea>
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-semibold mb-1"
+                  style="color: var(--espresso)"
+                  >Special Notes (optional)</label
+                >
+                <input
+                  type="text"
+                  id="customerNote"
+                  class="form-input"
+                  placeholder="e.g. No sugar, extra hot..."
+                />
+              </div>
+            </div>
+
+            <div class="border-t my-5 pt-5 flex justify-between items-center">
+              <span class="text-sm text-gray-500">Total</span>
+              <span
+                class="text-xl font-black"
+                style="color: var(--caramel)"
+                id="orderTotal"
+              ></span>
+            </div>
+
+            <button
+              onclick="submitOrder()"
+              id="submitBtn"
+              class="btn-primary w-full py-4 text-base flex items-center justify-center gap-2"
+            >
+              <i class="fab fa-telegram"></i> Confirm Order via Telegram
+            </button>
+            <p class="text-xs text-center text-gray-400 mt-3">
+              <i class="fas fa-lock mr-1"></i>Your info is sent securely to our
+              team
+            </p>
+          </div>
+
+          <!-- Step 2: Success -->
+          <div id="orderStep2" class="hidden text-center py-8">
+            <div
+              class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 check-anim"
+              style="background: rgba(74, 222, 128, 0.15)"
+            >
+              <i
+                class="fas fa-check-circle text-5xl"
+                style="color: #4ade80"
+              ></i>
+            </div>
+            <h2 class="text-2xl font-black mb-2" style="color: var(--espresso)">
+              Order Placed! 🎉
+            </h2>
+            <p class="text-gray-500 mb-2">
+              Your order has been sent to our team via Telegram.
+            </p>
+            <p class="text-sm text-gray-400 mb-8">
+              We'll contact you at <strong id="confirmPhone"></strong> to
+              confirm delivery.
+            </p>
+            <button
+              onclick="closeModal('orderModal')"
+              class="btn-primary px-8 py-3"
+            >
+              Back to Menu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ CART MODAL ═══════════════════════════ -->
+    <div class="modal-backdrop" id="cartModal">
+      <div class="modal-box relative" style="max-width: 400px">
+        <button
+          onclick="closeModal('cartModal')"
+          class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 transition-all z-10"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="p-6">
+          <h2 class="text-xl font-black mb-5" style="color: var(--espresso)">
+            <i
+              class="fas fa-shopping-bag mr-2"
+              style="color: var(--caramel)"
+            ></i
+            >Your Cart
+          </h2>
+          <div
+            id="cartItems"
+            class="space-y-3 mb-5 max-h-60 overflow-y-auto"
+          ></div>
+          <div class="border-t pt-4">
+            <div class="flex justify-between mb-4">
+              <span class="font-semibold" style="color: var(--espresso)"
+                >Total</span
+              >
+              <span
+                class="font-black text-lg"
+                style="color: var(--caramel)"
+                id="cartTotal"
+                >$0.00</span
+              >
+            </div>
+            <button onclick="checkoutCart()" class="btn-primary w-full py-3">
+              Checkout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ TOAST ═══════════════════════════ -->
+    <div class="toast" id="toast">
+      <i class="toast-icon fas fa-check-circle text-xl"></i>
+      <span id="toastMsg">Added to cart!</span>
+    </div>
+
+    <!-- ═══════════════════════════ BACK TO TOP ═══════════════════════════ -->
+    <button
+      id="backTop"
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+      class="fixed bottom-8 left-8 w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg transition-all opacity-0 pointer-events-none z-50"
+      style="background: var(--caramel)"
+    >
+      <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+      // ─── DATA ───────────────────────────────────────────────
+      const TELEGRAM_BOT_TOKEN =
+        "8772643733:AAHom3O-IEw-OWtvBdBl14tCdJqDfEJRqdk";
+      const TELEGRAM_CHAT_ID = "8447495553";
+
+      const products = [
+        {
+          id: 1,
+          name: "Espresso Shot",
+          category: "hot",
+          price: 2.5,
+          badge: "Classic",
+          desc: "Bold, concentrated coffee extracted under high pressure. Rich crema, intense flavor, perfect as a base for all espresso drinks.",
+          tags: ["Strong", "No Sugar", "Vegan"],
+          img: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=400&q=80",
+          nutrition: "Calories: 5 kcal | Caffeine: 63mg | Sugar: 0g",
+        },
+        {
+          id: 2,
+          name: "Signature Latte",
+          category: "hot",
+          price: 4.5,
+          badge: "Bestseller",
+          desc: "Velvety steamed milk poured over double espresso with beautiful latte art. Our most-loved drink.",
+          tags: ["Creamy", "Medium Roast", "Popular"],
+          img: "https://images.unsplash.com/photo-1561047029-3000c68339ca?w=400&q=80",
+          nutrition: "Calories: 190 kcal | Caffeine: 126mg | Sugar: 14g",
+        },
+        {
+          id: 3,
+          name: "Caramel Macchiato",
+          category: "hot",
+          price: 5.0,
+          badge: "Sweet",
+          desc: "Vanilla-flavored milk, bold espresso shots and a drizzle of caramel syrup — layered for a gorgeous look and taste.",
+          tags: ["Sweet", "Caramel", "Instagram-worthy"],
+          img: "https://images.unsplash.com/photo-1485808191679-5f86510bd9d4?w=400&q=80",
+          nutrition: "Calories: 250 kcal | Caffeine: 75mg | Sugar: 32g",
+        },
+        {
+          id: 4,
+          name: "Cold Brew Classic",
+          category: "cold",
+          price: 5.5,
+          badge: "18hr Steep",
+          desc: "Slow-steeped for 18 hours in cold water, producing a naturally sweet, smooth and ultra-low-acid coffee concentrate.",
+          tags: ["Smooth", "Low Acid", "Bold"],
+          img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80",
+          nutrition: "Calories: 15 kcal | Caffeine: 200mg | Sugar: 0g",
+        },
+        {
+          id: 5,
+          name: "Iced Vanilla Latte",
+          category: "cold",
+          price: 5.0,
+          badge: "Refreshing",
+          desc: "Chilled espresso with house-made vanilla syrup and creamy milk over ice. Perfect for Phnom Penh heat.",
+          tags: ["Sweet", "Iced", "Summer Fave"],
+          img: "https://images.unsplash.com/photo-1551030173-122aabc4489c?w=400&q=80",
+          nutrition: "Calories: 220 kcal | Caffeine: 126mg | Sugar: 28g",
+        },
+        {
+          id: 6,
+          name: "Matcha Latte",
+          category: "specialty",
+          price: 5.5,
+          badge: "New",
+          desc: "Ceremonial-grade Japanese matcha whisked with steamed oat milk. Earthy, creamy and energizing.",
+          tags: ["Matcha", "Earthy", "Calming"],
+          img: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=400&q=80",
+          nutrition: "Calories: 180 kcal | Caffeine: 70mg | Sugar: 18g",
+        },
+        {
+          id: 7,
+          name: "Butterfly Pea Latte",
+          category: "specialty",
+          price: 6.0,
+          badge: "Stunning",
+          desc: "Galaxy-hued blue butterfly pea flower with coconut milk. Naturally caffeine-free and completely magical.",
+          tags: ["No Caffeine", "Floral", "Vegan"],
+          img: "https://images.unsplash.com/photo-1571066811602-716837d681de?w=400&q=80",
+          nutrition: "Calories: 160 kcal | Caffeine: 0mg | Sugar: 12g",
+        },
+        {
+          id: 8,
+          name: "Avocado Toast",
+          category: "food",
+          price: 6.5,
+          badge: "Brunch",
+          desc: "Thick sourdough topped with smashed avocado, cherry tomatoes, everything bagel seasoning and a drizzle of EVOO.",
+          tags: ["Vegan-friendly", "Filling", "Brunch"],
+          img: "https://images.unsplash.com/photo-1541519227354-08fa5d50c820?w=400&q=80",
+          nutrition: "Calories: 380 kcal | Protein: 12g | Fiber: 8g",
+        },
+        {
+          id: 9,
+          name: "Croissant au Beurre",
+          category: "food",
+          price: 3.5,
+          badge: "Fresh Daily",
+          desc: "Flaky, buttery, handmade croissant baked fresh every morning. Best enjoyed warm with a hot espresso.",
+          tags: ["Buttery", "Fresh", "Pastry"],
+          img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80",
+          nutrition: "Calories: 290 kcal | Fat: 17g | Carbs: 31g",
+        },
+        {
+          id: 10,
+          name: "Cappuccino",
+          category: "hot",
+          price: 4.0,
+          badge: "Italian",
+          desc: "Equal thirds espresso, steamed milk and thick foam — the classic Italian balance of strength and softness.",
+          tags: ["Frothy", "Classic", "Morning"],
+          img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&q=80",
+          nutrition: "Calories: 80 kcal | Caffeine: 128mg | Sugar: 6g",
+        },
+        {
+          id: 11,
+          name: "Nitro Cold Brew",
+          category: "cold",
+          price: 6.5,
+          badge: "Premium",
+          desc: "Cold brew infused with nitrogen for a creamy, Guinness-like texture. No ice needed — served straight from tap.",
+          tags: ["Silky", "Premium", "No Ice"],
+          img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&q=80",
+          nutrition: "Calories: 20 kcal | Caffeine: 240mg | Sugar: 0g",
+        },
+        {
+          id: 12,
+          name: "Banana Bread",
+          category: "food",
+          price: 4.0,
+          badge: "Homemade",
+          desc: "Moist, warmly spiced banana bread with walnuts — baked in-house from ripe Kampong Speu bananas.",
+          tags: ["Homemade", "Moist", "Nutty"],
+          img: "https://images.unsplash.com/photo-1514849302-984523450cf4?w=400&q=80",
+          nutrition: "Calories: 310 kcal | Protein: 5g | Sugar: 24g",
+        },
+      ];
+
+      let currentFilter = "all";
+      let currentProduct = null;
+      let orderQty = 1;
+      let cart = [];
+
+      // ─── SLIDESHOW ───────────────────────────────────────────
+      let currentSlide = 0;
+      const slides = document.querySelectorAll(".slide");
+      const dotsContainer = document.getElementById("slideDots");
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement("div");
+        dot.className = `slide-dot ${i === 0 ? "active" : ""}`;
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+      });
+
+      function goToSlide(n) {
+        slides[currentSlide].classList.remove("active");
+        dotsContainer.children[currentSlide].classList.remove("active");
+        currentSlide = (n + slides.length) % slides.length;
+        slides[currentSlide].classList.add("active");
+        dotsContainer.children[currentSlide].classList.add("active");
+      }
+      function changeSlide(dir) {
+        goToSlide(currentSlide + dir);
+      }
+      setInterval(() => changeSlide(1), 5000);
+
+      // ─── NAVBAR ───────────────────────────────────────────
+      window.addEventListener("scroll", () => {
+        document
+          .getElementById("navbar")
+          .classList.toggle("scrolled", window.scrollY > 60);
+        const btn = document.getElementById("backTop");
+        btn.style.opacity = window.scrollY > 300 ? "1" : "0";
+        btn.style.pointerEvents = window.scrollY > 300 ? "all" : "none";
+
+        // Fade in on scroll
+        document.querySelectorAll(".fade-in").forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight - 80) el.classList.add("visible");
+        });
+      });
+
+      function toggleMobileMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("hidden");
+      }
+
+      function scrollTo(id) {
+        document.querySelector(id).scrollIntoView({ behavior: "smooth" });
+      }
+
+      // ─── RENDER PRODUCTS ───────────────────────────────────
+      function renderProducts(filter) {
+        const grid = document.getElementById("productGrid");
+        const filtered =
+          filter === "all"
+            ? products
+            : products.filter((p) => p.category === filter);
+        grid.innerHTML = "";
+        filtered.forEach((p, i) => {
+          const card = document.createElement("div");
+          card.className = "product-card fade-in";
+          card.style.animationDelay = `${i * 0.05}s`;
+          card.innerHTML = `
+      <div class="product-img-wrap">
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+      </div>
+      ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+      <div class="p-4">
+        <h3 class="font-bold text-base mb-1" style="color:var(--espresso)">${p.name}</h3>
+        <p class="text-xs text-gray-400 mb-3 leading-relaxed line-clamp-2">${p.desc}</p>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-lg font-black" style="color:var(--caramel)">$${p.price.toFixed(2)}</span>
+          <div class="stars text-xs">★★★★★</div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openDetailModal(${p.id})" class="btn-outline flex-1 py-2 text-xs">
+            <i class="fas fa-eye mr-1"></i>View Details
+          </button>
+          <button onclick="addToCart(${p.id})" class="btn-primary flex-1 py-2 text-xs">
+            <i class="fas fa-cart-plus mr-1"></i>Add to Cart
+          </button>
+        </div>
+      </div>
+    `;
+          grid.appendChild(card);
+          setTimeout(() => card.classList.add("visible"), 50 + i * 50);
+        });
+      }
+
+      function filterMenu(cat, btn) {
+        currentFilter = cat;
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProducts(cat);
+      }
+
+      // ─── MODALS ───────────────────────────────────────────
+      function openDetailModal(id) {
+        const p = products.find((x) => x.id === id);
+        currentProduct = p;
+        document.getElementById("modalImg").src = p.img;
+        document.getElementById("modalName").textContent = p.name;
+        document.getElementById("modalCategory").textContent =
+          p.category.toUpperCase() + " DRINK";
+        document.getElementById("modalPrice").textContent =
+          `$${p.price.toFixed(2)}`;
+        document.getElementById("modalDesc").textContent = p.desc;
+        document.getElementById("modalNutrition").innerHTML =
+          `<p class="text-xs font-semibold text-gray-400 mb-1">Nutrition Info</p><p class="text-sm" style="color:var(--espresso)">${p.nutrition}</p>`;
+        document.getElementById("modalTags").innerHTML = p.tags
+          .map(
+            (t) =>
+              `<span class="text-xs px-3 py-1 rounded-full font-semibold" style="background:rgba(200,134,42,0.12);color:var(--caramel)">${t}</span>`,
+          )
+          .join("");
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function addToCartFromModal() {
+        if (currentProduct) {
+          addToCart(currentProduct.id);
+          closeModal("detailModal");
+        }
+      }
+
+      function openOrderModal(p) {
+        currentProduct = p;
+        orderQty = 1;
+        document.getElementById("orderImg").src = p.img;
+        document.getElementById("orderItemName").textContent = p.name;
+        document.getElementById("orderItemPrice").textContent =
+          `$${p.price.toFixed(2)} each`;
+        document.getElementById("qtyDisplay").textContent = 1;
+        document.getElementById("orderTotal").textContent =
+          `$${p.price.toFixed(2)}`;
+        document.getElementById("orderStep1").classList.remove("hidden");
+        document.getElementById("orderStep2").classList.add("hidden");
+        // Clear form
+        [
+          "customerName",
+          "customerPhone",
+          "customerAddress",
+          "customerNote",
+        ].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("orderModal").classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      // Close on backdrop click
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      // ─── QUANTITY ───────────────────────────────────────────
+      function adjustQty(delta) {
+        orderQty = Math.max(1, orderQty + delta);
+        document.getElementById("qtyDisplay").textContent = orderQty;
+        if (currentProduct)
+          document.getElementById("orderTotal").textContent =
+            `$${(currentProduct.price * orderQty).toFixed(2)}`;
+      }
+
+      // ─── CART ───────────────────────────────────────────────
+      function addToCart(id) {
+        const p = products.find((x) => x.id === id);
+        const existing = cart.find((x) => x.id === id);
+        if (existing) existing.qty++;
+        else cart.push({ ...p, qty: 1 });
+        updateCartBadge();
+        showToast(`${p.name} added to cart!`, "success");
+      }
+
+      function updateCartBadge() {
+        document.getElementById("cartCount").textContent = cart.reduce(
+          (a, x) => a + x.qty,
+          0,
+        );
+      }
+
+      function toggleCartModal() {
+        renderCartItems();
+        document.getElementById("cartModal").classList.add("open");
+      }
+
+      function renderCartItems() {
+        const container = document.getElementById("cartItems");
+        if (cart.length === 0) {
+          container.innerHTML =
+            '<p class="text-center text-gray-400 py-4">Your cart is empty</p>';
+          document.getElementById("cartTotal").textContent = "$0.00";
+          return;
+        }
+        container.innerHTML = cart
+          .map(
+            (item) => `
+    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+      <img src="${item.img}" class="w-12 h-12 rounded-lg object-cover" alt="${item.name}">
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold text-sm truncate" style="color:var(--espresso)">${item.name}</p>
+        <p class="text-xs text-gray-400">$${item.price.toFixed(2)} × ${item.qty}</p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="updateCartQty(${item.id}, -1)" class="w-6 h-6 rounded-full border flex items-center justify-center text-xs" style="border-color:var(--caramel);color:var(--caramel)">-</button>
+        <span class="w-5 text-center text-sm font-bold">${item.qty}</span>
+        <button onclick="updateCartQty(${item.id}, 1)" class="w-6 h-6 rounded-full border flex items-center justify-center text-xs" style="border-color:var(--caramel);color:var(--caramel)">+</button>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+        const total = cart.reduce((a, x) => a + x.price * x.qty, 0);
+        document.getElementById("cartTotal").textContent =
+          `$${total.toFixed(2)}`;
+      }
+
+      function updateCartQty(id, delta) {
+        const idx = cart.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        updateCartBadge();
+        renderCartItems();
+      }
+
+      function checkoutCart() {
+        if (cart.length === 0) return;
+        closeModal("cartModal");
+        // Open order modal with first item (simplified cart checkout)
+        const firstItem = cart[0];
+        openOrderModal(firstItem);
+      }
+
+      // ─── SUBMIT ORDER → TELEGRAM ──────────────────────────
+      async function submitOrder() {
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+        const address = document.getElementById("customerAddress").value.trim();
+        const note = document.getElementById("customerNote").value.trim();
+
+        if (!name || !phone || !address) {
+          showToast("Please fill in all required fields!", "error");
+          // Shake empty inputs
+          ["customerName", "customerPhone", "customerAddress"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el.value.trim()) {
+              el.style.borderColor = "#f87171";
+              setTimeout(() => (el.style.borderColor = ""), 2000);
+            }
+          });
+          return;
+        }
+
+        const btn = document.getElementById("submitBtn");
+        btn.innerHTML = '<div class="spinner"></div><span>Sending...</span>';
+        btn.disabled = true;
+
+        // Build cart or single item message
+        let orderLines;
+        if (cart.length > 1) {
+          orderLines = cart
+            .map(
+              (i) => `• ${i.name} x${i.qty} — $${(i.price * i.qty).toFixed(2)}`,
+            )
+            .join("\n");
+        } else {
+          orderLines = `• ${currentProduct.name} x${orderQty} — $${(currentProduct.price * orderQty).toFixed(2)}`;
+        }
+
+        const total =
+          cart.length > 1
+            ? cart.reduce((a, x) => a + x.price * x.qty, 0).toFixed(2)
+            : (currentProduct.price * orderQty).toFixed(2);
+
+        const message = `
+☕ *NEW ORDER — BrewCraft*
+━━━━━━━━━━━━━━━━━━━
+👤 *Customer:* ${name}
+📞 *Phone:* +855${phone}
+📍 *Address:* ${address}
+${note ? `📝 *Note:* ${note}` : ""}
+
+🛒 *Order Details:*
+${orderLines}
+
+💰 *Total: $${total}*
+━━━━━━━━━━━━━━━━━━━
+🕐 ${new Date().toLocaleString("en-KH", { timeZone: "Asia/Phnom_Penh" })}
+  `.trim();
+
+        try {
+          const res = await fetch(
+            `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: message,
+                parse_mode: "Markdown",
+              }),
+            },
+          );
+
+          const data = await res.json();
+          if (data.ok) {
+            // Show success
+            document.getElementById("orderStep1").classList.add("hidden");
+            document.getElementById("orderStep2").classList.remove("hidden");
+            document.getElementById("confirmPhone").textContent =
+              `+855${phone}`;
+            // Clear cart
+            cart = [];
+            updateCartBadge();
+          } else {
+            throw new Error(data.description);
+          }
+        } catch (err) {
+          showToast("Failed to send order. Please try again.", "error");
+          console.error(err);
+        } finally {
+          btn.innerHTML =
+            '<i class="fab fa-telegram"></i> Confirm Order via Telegram';
+          btn.disabled = false;
+        }
+      }
+
+      // ─── TOAST ───────────────────────────────────────────
+      let toastTimeout;
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastMsg").textContent = msg;
+        toast.className = `toast ${type}`;
+        clearTimeout(toastTimeout);
+        setTimeout(() => toast.classList.add("show"), 10);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 3500);
+      }
+
+      // ─── INIT ────────────────────────────────────────────
+      renderProducts("all");
+
+      // Scroll-based fade
+      window.dispatchEvent(new Event("scroll"));
+    </script>
+  </body>
+</html>
